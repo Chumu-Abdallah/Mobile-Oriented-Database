@@ -1,8 +1,160 @@
+
+from kivy.lang import Builder
 from kivy.uix.screenmanager import Screen
-from kivy.properties import StringProperty
+from kivy.properties import StringProperty, BooleanProperty
+
+
+KV_DATA = """
+#:import dp kivy.metrics.dp
+#:import get_color_from_hex kivy.utils.get_color_from_hex
+
+<DataScreen>:
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(16)
+        spacing: dp(12)
+
+        canvas.before:
+            Color:
+                rgba: get_color_from_hex("#A8A8A8")
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        BoxLayout:
+            orientation: "vertical"
+            padding: dp(16)
+            spacing: dp(12)
+
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#FFFFFF")
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(10)]
+
+            Label:
+                text: root.heading
+                font_size: "20sp"
+                bold: True
+                color: get_color_from_hex("#1E2A5A")
+                size_hint_y: None
+                height: dp(40)
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+
+            # SCROLLVIEW INAFUNGA CONTENT YOTE
+            ScrollView:
+                do_scroll_x: False
+                do_scroll_y: True
+                size_hint: 1, 1
+                bar_width: dp(5)
+
+                BoxLayout:
+                    orientation: "vertical"
+                    spacing: dp(10)
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(0), dp(0), dp(0), dp(10)
+
+                    GridLayout:
+                        cols: 1
+                        spacing: dp(8)
+                        size_hint_y: None
+                        height: dp(100) if root.show_subpages else 0
+                        opacity: 1 if root.show_subpages else 0
+                        disabled: not root.show_subpages
+
+                        Button:
+                            text: "Coursework"
+                            size_hint_y: None
+                            height: dp(45)
+                            on_release: app.show_data("coursework")
+
+                        Button:
+                            text: "Examination Results"
+                            size_hint_y: None
+                            height: dp(45)
+                            on_release: app.show_data("examination_results")
+
+                    Label:
+                        text: root.content
+                        markup: True
+                        color: get_color_from_hex("#1E2A5A")
+                        font_size: "15sp"
+                        size_hint_x: 1
+                        size_hint_y: None
+                        text_size: self.width, None
+                        height: self.texture_size[1] + dp(20)
+                        halign: "left"
+                        valign: "top"
+
+                    Button:
+                        text: "Generate Payment Control Number"
+                        size_hint_y: None
+                        height: dp(44)
+                        opacity: 1 if root.show_payment_action else 0
+                        disabled: not root.show_payment_action
+                        on_release: app.make_payment_request()
+
+                    Button:
+                        text: "Download PDF"
+                        size_hint_y: None
+                        height: dp(44)
+                        background_normal: ""
+                        background_color: get_color_from_hex("#A50000")
+                        color: get_color_from_hex("#FFFFFF")
+                        opacity: 1 if root.show_pdf else 0
+                        disabled: not root.show_pdf
+                        on_release: app.download_pdf()
+
+                    Label:
+                        text: root.status
+                        color: get_color_from_hex("#1A6A2A")
+                        font_size: "14sp"
+                        size_hint_y: None
+                        height: dp(35)
+                        halign: "center"
+                        valign: "middle"
+                        text_size: self.size
+"""
+
+
+Builder.load_string(KV_DATA)
+
 
 class DataScreen(Screen):
+
     heading = StringProperty("")
     content = StringProperty("")
     status = StringProperty("")
 
+    show_pdf = BooleanProperty(False)
+    show_payment_action = BooleanProperty(False)
+    show_subpages = BooleanProperty(False)
+
+
+class ResultsScreen(DataScreen):
+    heading = StringProperty("Results")
+
+
+class PaymentsScreen(DataScreen):
+    heading = StringProperty("Payments")
+
+
+class ProfileScreen(DataScreen):
+    heading = StringProperty("Profile")
+
+
+class CoursesScreen(DataScreen):
+    heading = StringProperty("Courses")
+
+
+class ExamNumberScreen(DataScreen):
+    heading = StringProperty("Exam Number")
+
+
+class IDScreen(DataScreen):
+    heading = StringProperty("Student ID")

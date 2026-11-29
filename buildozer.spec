@@ -6,10 +6,10 @@
 [app]
 
 # (str) Title of your application
-title = My Application
+title = ISMS_APP
 
 # (str) Package name
-package.name = myapp
+package.name = ISMS_APP
 
 # (str) Package domain (needed for android/ios packaging)
 package.domain = org.test

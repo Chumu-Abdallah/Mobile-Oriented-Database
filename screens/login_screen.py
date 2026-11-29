@@ -37,7 +37,7 @@ KV_LOGIN = r"""
                 size_hint_y: .18
             Label:
                 id: title_label
-                text: "[b]STUDENT MANAGEMENT APP[/b]"
+                text: "[b]ISMS_APP[/b]"
                 markup: True
                 font_size: "27sp"
                 color: get_color_from_hex("#00537A")
