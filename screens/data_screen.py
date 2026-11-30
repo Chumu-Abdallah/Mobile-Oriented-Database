@@ -1,9 +1,15 @@
+# importing requirement kivy models
+from kivy.lang import Builder 
+# Builder is used to load and interpret Kivy Language (kv) code.
 
-from kivy.lang import Builder
 from kivy.uix.screenmanager import Screen
+# Screen is the base class used to create application screen.
+
 from kivy.properties import StringProperty, BooleanProperty
+# StringProperty allow me to create relative string valiable.
+# BooleanProperty allow me to create relative True/False Valiable.
 
-
+# Language user Interface
 KV_DATA = """
 #:import dp kivy.metrics.dp
 #:import get_color_from_hex kivy.utils.get_color_from_hex
@@ -16,6 +22,7 @@ KV_DATA = """
 
         canvas.before:
             Color:
+             
                 rgba: get_color_from_hex("#A8A8A8")
             Rectangle:
                 pos: self.pos
