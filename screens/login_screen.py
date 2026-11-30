@@ -18,6 +18,7 @@ KV_LOGIN = r"""
             Rectangle:
                 pos: self.pos
                 size: self.size
+            # Login box in login page
         BoxLayout:
             id: login_card
             orientation: "vertical"
@@ -44,6 +45,7 @@ KV_LOGIN = r"""
                 size_hint_y: None
                 height: dp(55)
                 opacity: 0
+            # Registretion number input for login
             Label:
                 text: "Sign in using your registration number"
                 color: get_color_from_hex("#404040")
@@ -51,7 +53,7 @@ KV_LOGIN = r"""
                 height: dp(30)
             TextInput:
                 id: regno
-                hint_text: "Reg No."
+                hint_text: "RegistrationNo."
                 halign: "center"
                 multiline: False
                 size_hint_y: None
@@ -66,8 +68,11 @@ KV_LOGIN = r"""
                     Color:
                         rgba: get_color_from_hex("#000000")
                     Line:
-                        rectangle: self.x, self.y, self.width, self.height
-                        width: 1
+                        rounded_rectangle: self.x, self.y, self.width, self.height, 8
+                        width: 1.1
+            # Input password for login                        
+            #image: 
+                #source: "lock.png"       
             TextInput:
                 id: password
                 hint_text: "Password"
@@ -86,25 +91,41 @@ KV_LOGIN = r"""
                     Color:
                         rgba: get_color_from_hex("#000000")
                     Line:
-                        rectangle: self.x, self.y, self.width, self.height
-                        width: 1
+                        rounded_rectangle: self.x, self.y, self.width, self.height, 8
+                        width: 1.1
+                               
             Button:
                 id: login_btn
                 text: "LOGIN"
                 size_hint_y: None
                 height: dp(48)
                 background_normal: ""
-                background_color: get_color_from_hex("#A50000")
+                background_color: 0, 0, 0, 0
                 color: get_color_from_hex("#FFFFFF")
                 font_size: "15sp"
                 bold: True
                 on_release: root.login(regno.text, password.text)
+                canvas.before:
+                    Color:
+                        rgba: get_color_from_hex("#A50000")
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [8]
+                    Color:
+                        rgba: get_color_from_hex("#000000")
+                    Line:
+                        rounded_rectangle: self.x, self.y, self.width, self.height, 8
+                        width: 1.1
+                                               
+                # Output message When login failed    
             Label:
                 id: message
                 text: root.message
                 color: get_color_from_hex("#A50000")
                 size_hint_y: None
                 height: dp(38)
+               # Demo Registretion number and Password    
             Label:
                 text: "Reg No: IA/BCS/2026/001  |  Password: student123"
                 font_size: "12sp"
@@ -130,7 +151,7 @@ class LoginScreen(Screen):
         Clock.schedule_once(lambda dt: Animation(opacity=1, duration=0.5).start(title), 0.3)
 
     def login(self, regno, password):
-        btn = self.ids.login_btn
+        btn = self.ids.login_btn 
         Animation(opacity=0.7, duration=0.08) + Animation(opacity=1, duration=0.08)
         Animation(opacity=0.7, duration=0.08).start(btn)
         student = App.get_running_app().db.authenticate(regno.strip(), password)
@@ -138,8 +159,12 @@ class LoginScreen(Screen):
             app = App.get_running_app()
             app.current_student = student
             self.message = ""
+            # remove reg no and password from screen  after login
+            self.ids.regno.text = ""
+            self.ids.password.text = ""
+            # dashboard page if login is ok
             dashboard = app.root.get_screen("dashboard")
-            # Data kutoka database - kila mtu anaona vyake
+            # Data from database - every one see his/har data
             dashboard.welcome = student["full_name"]
             dashboard.reg_no = student["reg_no"]
             dashboard.programme_name = student["programme"]
@@ -148,7 +173,12 @@ class LoginScreen(Screen):
             app.show_home()
             Clock.schedule_once(lambda dt: setattr(app.root, 'current', "dashboard"), 0.25)
         else:
+            # messages when invalid Registration number or incorrect password
             self.message = "Invalid registration number or password."
+            # remove registratin number  and Password after login failed 
+            self.ids.regno.text = ""
+            self.ids.password.text = ""
+            # Animation when login failed
             card = self.ids.login_card
             shake = Animation(pos_hint={'center_x': 0.48, 'center_y': 0.5}, duration=0.06) + \
                     Animation(pos_hint={'center_x': 0.52, 'center_y': 0.5}, duration=0.06) + \
