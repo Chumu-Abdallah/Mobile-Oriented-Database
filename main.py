@@ -1,4 +1,5 @@
-
+from kivy.core.window import Window
+Window.icon = "logo.png"
 from kivy.app import App
 from kivy.uix.screenmanager import ScreenManager
 from database.db import Database
@@ -7,10 +8,12 @@ from screens.dashboard_screen import DashboardScreen
 from services.pdf_service import (create_exam_permit,create_payment_receipt)
 
 
+
 class StudentManagementApp(App):
 
     def build(self):
-        self.title = "Isms_app"
+        self.title = "ISMS"
+        self.icon = "logo.png"
 
         self.db = Database()
 
@@ -36,6 +39,9 @@ class StudentManagementApp(App):
 
         pm = self.get_page_manager()
         pm.current = "home"
+
+        home_screen = pm.get_screen("home")
+        home_screen.start_typing()
 
     def show_data(self, section):
         s = self.current_student
