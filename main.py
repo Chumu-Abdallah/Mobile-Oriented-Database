@@ -190,7 +190,99 @@ class StudentManagementApp(App):
             screen.show_pdf = True
             screen.show_payment_action = True
 
+
+        #STUDENT TIMETABLE
+        elif section == "timetable":
+
+            # Set the timetable page heading
+            screen.heading = "My Timetable"
+
+            # Get timetable records for the logged-in student
+            rows = self.db.get_timetable(s["id"])
+
+            # Check whether timetable records exist
+            if not rows:
+                screen.content = (
+                    "No timetable found for your registered courses."
+                )
+
+            else:
+                # Create an empty list to store timetable information
+                timetable_lines = []
+
+                # Loop through all timetable records
+                for r in rows:
+
+                    # Check whether the student has signed this lesson today
+                    signed = self.db.have_sign(
+                        s["id"],
+                        r["id"]
+                    )
+
+                    # Determine attendance status
+                    attendance_status = (
+                        "Signed" if signed else "Not signed yet"
+                    )
+
+                    # Prepare information for each lesson
+                    lesson_info = (
+                        f"[b]{r['day']}[/b]\n"
+                        f"Time: {r['start_time']} - {r['end_time']}\n"
+                        f"Course: {r['course_code']} - {r['subject']}\n"
+                        f"Lecturer: {r['lecturer'] or 'Not assigned'}\n"
+                        f"Room: {r['room'] or 'Not assigned'}\n"
+                        f"Attendance: {attendance_status}\n"
+                        f"Lesson ID: {r['id']}"
+                    )
+
+                    # Add this lesson to the timetable list
+                    timetable_lines.append(lesson_info)
+
+                # Join all lessons into one text block
+                screen.content = "\n\n".join(timetable_lines)
+
+            # Hide buttons that are not required on the timetable page
+            screen.show_pdf = False
+            screen.show_payment_action = False
+            screen.show_subpages = False
+
+        # It displays the selected page.
         pm.current = screen_name
+
+    
+    # SIGN STUDENT ATTENDANCE
+    def sign_for_lesson(self, timetable_id, latitude, longitude):
+
+        # Get the currently logged-in student
+        s = self.current_student
+
+        # Stop if no student is logged in
+        if s is None:
+            return
+
+        try:
+            # Coordinates must come from the actual phone GPS
+            success, message = self.db.sign(
+                s["id"],
+                timetable_id,
+                latitude,
+                longitude,
+                s["full_name"]
+            )
+            # Refresh timetable to show the latest attendance status
+            self.show_data("timetable")
+
+            # Get the timetable screen after refreshing it
+            screen = self.get_page_manager().get_screen("timetable")
+
+            # Display the database response
+            screen.status = message
+        except Exception as exc:
+
+            # Display any error encountered during signing
+            screen = self.get_page_manager().get_screen("timetable")
+            screen.status = str(exc)
+    
 
     def make_payment_request(self):
         payment_id, control = self.db.create_payment(
@@ -249,18 +341,55 @@ class StudentManagementApp(App):
             screen = self.get_page_manager().current_screen
             screen.status = str(exc)
 
+    
+    # CHANGE PASSWORD
+    def change_password(
+        self,
+        current_password,
+        new_password,
+        confirm_password
+    ):
+
+        # Get the currently logged-in student
+        s = self.current_student
+
+        # Check whether a student is logged in
+        if s is None:
+            return False, "Please log in first."
+
+        # Check whether all password fields are filled
+        if not current_password or not new_password or not confirm_password:
+            return False, "Please fill in all password fields."
+
+        # Check the minimum password length
+        if len(new_password) < 8:
+            return False, "New password must contain at least 8 characters."
+
+        # Check whether the new passwords match
+        if new_password != confirm_password:
+            return False, "New passwords do not match."
+
+        # Prevent using the same password again
+        if current_password == new_password:
+            return False, "New password must be different."
+
+        # Update the password through the database
+        success, message = self.db.change_password(
+            s["id"],
+            current_password,
+            new_password
+        )
+        return success, message        
+
     def logout(self):
         self.current_student = None
         self.current_view = ""
-
         d = self.get_dashboard()
-
         d.welcome = ""
         d.reg_no = ""
         d.programme_name = ""
         d.academic_year = ""
         d.semester = ""
-
         self.root.current = "login"
 
     def on_stop(self):

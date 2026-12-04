@@ -5,4 +5,5 @@ student_management.db
 generated_documents/
 .buildozer/
 bin/
-icon.jpeg
+icon.jpg
+logo.png

@@ -2,6 +2,7 @@
 from kivy.uix.screenmanager import Screen, ScreenManager
 from kivy.properties import StringProperty
 from kivy.clock import Clock
+from kivy.app import App
 import os
 from kivy.core.text import LabelBase
 from kivy.properties import ListProperty
@@ -78,6 +79,8 @@ KV_DASHBOARD = r"""
     valign: "middle"
     text_size: self.size
 
+    
+# HOME / MAIN PAGE
 <HomeContentScreen>:
     ScrollView:
         do_scroll_x: False
@@ -150,8 +153,8 @@ KV_DASHBOARD = r"""
                         on_release: app.show_data("examination")
 
                     HomeCard:
-                        text: "[size=50][font=MaterialIcons]\ue873[/font][/size]\n[size=19]ID[/size]"
-                        on_release: app.show_data("id")                 
+                        text: "[size=50][font=MaterialIcons]\ue873[/font][/size]\n[size=19]Timetable[/size]"
+                        on_release: app.show_data("timetable")                 
 
                 GridLayout:
                     cols: 3
@@ -169,7 +172,174 @@ KV_DASHBOARD = r"""
 
                     HomeCard:
                         text: "[size=50][font=MaterialIcons]\ue897[/font][/size]\n[size=19]Change\nPassword[/size]"
-                        #on_release: app.show_data("change_password")       
+                        on_release: app.root.get_screen("dashboard").ids.page_manager.current = "change_password"
+
+                    
+# CHANGE PASSWORD PAGE
+<ChangePasswordScreen>:
+    ScrollView:
+        do_scroll_x: False
+        do_scroll_y: True
+        bar_width: dp(4)
+        # Main page layout
+        BoxLayout:
+            orientation: "vertical"
+            padding: dp(20)
+            spacing: dp(12)
+            # Page background
+            canvas.before:
+                Color:
+                    rgba: get_color_from_hex("#E8E8E8")
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            # Page heading
+            Label:
+                text: "Change Password"
+                color: get_color_from_hex("#1E2A5A")
+                font_size: "22sp"
+                bold: True
+                size_hint_y: None
+                height: dp(45)
+
+            # CURRENT PASSWORD
+            RelativeLayout:
+                size_hint_y: None
+                height: dp(48)
+                TextInput:
+                    id: current_password
+                    background_normal: ""
+                    background_down: ""
+                    hint_text: "Current Password"
+                    password: True
+                    multiline: False
+                    size_hint_y: None
+                    height: dp(50)
+                    padding: dp(12), dp(14), dp(45), dp(14)
+                    canvas.after:
+                        Color:
+                            rgba: get_color_from_hex("#000000")
+                        Line:
+                            rounded_rectangle: self.x, self.y, self.width, self.height, 8
+                            width: 1.1
+                Button:
+                    id: toggle_password
+                    text: "[font=MaterialIcons]\ue8f4[/font]"
+                    markup: True
+                    font_size: dp(24)
+                    size_hint: None, None
+                    size: dp(40), dp(40)
+                    pos_hint: {"right": 0.99, "center_y": 0.5}
+                    background_normal: ""
+                    background_color: 0, 0, 0, 0
+                    color: 0, 0, 0, 1
+                    on_release:
+                        current_password.password = not current_password.password
+                        self.text = "[font=MaterialIcons]" + ("\ue8f5" if current_password.password else "\ue8f4") + "[/font]"
+
+            # NEW PASSWORD
+            RelativeLayout:
+                size_hint_y: None
+                height: dp(48)
+                TextInput:
+                    id: new_password
+                    background_normal: ""
+                    vbackground_down: ""
+                    hint_text: "Current Password"
+                    password: True
+                    multiline: False
+                    size_hint_y: None
+                    height: dp(50)
+                    padding: dp(12), dp(14), dp(45), dp(14)
+                    canvas.after:
+                        Color:
+                            rgba: get_color_from_hex("#000000")
+                        Line:
+                            rounded_rectangle: self.x, self.y, self.width, self.height, 8
+                            width: 1.1
+
+                Button:
+                    id: toggle_password
+                    text: "[font=MaterialIcons]\ue8f4[/font]"
+                    markup: True
+                    font_size: dp(24)
+                    size_hint: None, None
+                    size: dp(40), dp(40)
+                    pos_hint: {"right": 0.99, "center_y": 0.5}
+                    background_normal: ""
+                    background_color: 0, 0, 0, 0
+                    color: 0, 0, 0, 1
+                    on_release:
+                        current_password.password = not current_password.password
+                        self.text = "[font=MaterialIcons]" + ("\ue8f5" if current_password.password else "\ue8f4") + "[/font]"
+
+            # CONFIRM NEW PASSWORD
+            RelativeLayout:
+                size_hint_y: None
+                height: dp(48)
+                TextInput:
+                    id: confirm_password
+                    background_normal: ""
+                    background_down: ""
+                    hint_text: "Current Password"
+                    password: True
+                    multiline: False
+                    size_hint_y: None
+                    height: dp(50)
+                    padding: dp(12), dp(14), dp(45), dp(14)
+
+                    canvas.after:
+                        Color:
+                            rgba: get_color_from_hex("#000000")
+                        Line:
+                            rounded_rectangle: self.x, self.y, self.width, self.height, 8
+                            width: 1.1
+
+                Button:
+                    id: toggle_password
+                    text: "[font=MaterialIcons]\ue8f4[/font]"
+                    markup: True
+                    font_size: dp(24)
+                    size_hint: None, None
+                    size: dp(40), dp(40)
+                    pos_hint: {"right": 0.99, "center_y": 0.5}
+                    background_normal: ""
+                    background_color: 0, 0, 0, 0
+                    color: 0, 0, 0, 1
+                    on_release:
+                        current_password.password = not current_password.password
+                        self.text = "[font=MaterialIcons]" + ("\ue8f5" if current_password.password else "\ue8f4") + "[/font]"
+                    
+            # STATUS MESSAGE
+            Label:
+                text: root.status
+                color: root.status_color
+                font_size: "14sp"
+                size_hint_y: None
+                height: dp(42)
+                halign: "center"
+                valign: "middle"
+                text_size: self.size
+
+            # CHANGE PASSWORD BUTTON
+            Button:
+                text: "Save"
+                background_normal: ""
+                background_down: ""
+                size_hint: None, None
+                size: self.texture_size[0] + dp(40), dp(40)
+                pos_hint: {"center_x": 0.5}
+                height: dp(50)
+                background_normal: ""
+                background_color: get_color_from_hex("#1E2A5A")
+                on_release: root.submit_password_change()
+                canvas.after:
+                    Color:
+                        rgba: get_color_from_hex("#000000")
+                    Line:
+                        rounded_rectangle: self.x, self.y, self.width, self.height, 8
+                        width: 1.1
+
 
 <DashboardScreen>:
     name: "dashboard"
@@ -386,6 +556,45 @@ KV_DASHBOARD = r"""
 class HomeCard(Button):
     card_color = ListProperty(get_color_from_hex("#FFFFFF"))
 
+# CHANGE PASSWORD SCREEN
+class ChangePasswordScreen(Screen):
+
+    # Store the message displayed to the student
+    status = StringProperty("")
+    # Default status message color
+    status_color = ListProperty(
+        get_color_from_hex("#1E2A5A")
+    )
+
+    # SUBMIT PASSWORD CHANGE
+    def submit_password_change(self):
+        # Get the running application
+        app = App.get_running_app()
+        current = self.ids.current_password.text
+        new = self.ids.new_password.text
+        confirm = self.ids.confirm_password.text
+
+        # Call the main application password function
+        success, message = app.change_password(
+            current,
+            new,
+            confirm
+        )
+        self.status = message
+
+        # Check whether the password was changed
+        if success:
+            self.status_color = get_color_from_hex("#16803C")
+            self.clear_password_fields()
+        else:
+            self.status_color = get_color_from_hex("#A50000")
+
+    # CLEAR PASSWORD INPUT FIELDS
+    def clear_password_fields(self):
+        self.ids.current_password.text = ""
+        self.ids.new_password.text = ""
+        self.ids.confirm_password.text = ""    
+
 # HOME SCREEN TYPING ANIMATION
 class HomeContentScreen(Screen):
     def start_typing(self, dt=None):
@@ -465,6 +674,12 @@ class DashboardScreen(Screen):
             DataScreen(name="examination_results")
         )
 
+
+        # STUDENT TIMETABLE PAGE
+        page_manager.add_widget(
+            DataScreen(name="timetable")
+        )
+
         # PAYMENTS PAGE
         page_manager.add_widget(
             PaymentsScreen(name="payments")
@@ -473,6 +688,12 @@ class DashboardScreen(Screen):
         # PROFILE PAGE
         page_manager.add_widget(
             ProfileScreen(name="profile")
+        )
+
+    
+        # CHANGE PASSWORD PAGE
+        page_manager.add_widget(
+            ChangePasswordScreen(name="change_password")
         )
 
         page_manager.current = "home"

@@ -73,26 +73,48 @@ KV_LOGIN = r"""
             # Input password for login                        
             #image: 
                 #source: "lock.png"       
-            TextInput:
-                id: password
-                hint_text: "Password"
-                halign: "center"
-                password: True
-                multiline: False
+            RelativeLayout:
                 size_hint_y: None
                 height: dp(48)
-                background_normal: ""
-                background_active: ""
-                background_color: get_color_from_hex("#FFFFFF")
-                foreground_color: get_color_from_hex("#000000")
-                cursor_color: get_color_from_hex("#00537A")
-                font_size: "15sp"
-                canvas.after:
-                    Color:
-                        rgba: get_color_from_hex("#000000")
-                    Line:
-                        rounded_rectangle: self.x, self.y, self.width, self.height, 8
-                        width: 1.1
+
+                TextInput:
+                    id: password
+                    hint_text: "Password"
+                    halign: "center"
+                    password: True
+                    multiline: False
+                    size_hint: 1, 1
+                    pos_hint: {"x": 0, "y": 0}
+                    padding: dp(10), dp(14), dp(45), dp(14)
+                    background_normal: ""
+                    background_active: ""
+                    background_color: get_color_from_hex("#FFFFFF")
+                    foreground_color: get_color_from_hex("#000000")
+                    cursor_color: get_color_from_hex("#00537A")
+                    font_size: "15sp"
+
+                    canvas.after:
+                        Color:
+                            rgba: get_color_from_hex("#000000")
+                        Line:
+                            rounded_rectangle: self.x, self.y, self.width, self.height, 8
+                            width: 1.1
+
+                Button:
+                    id: toggle_password
+                    text: "[font=MaterialIcons]\ue8f4[/font]"
+                    markup: True
+                    font_size: dp(24)
+                    size_hint: None, None
+                    size: dp(40), dp(40)
+                    pos_hint: {"right": 0.99, "center_y": 0.5}
+                    background_normal: ""
+                    background_color: 0, 0, 0, 0
+                    color: 0, 0, 0, 1
+
+                    on_release:
+                        password.password = not password.password
+                        self.text = "[font=MaterialIcons]" + ("\ue8f5" if password.password else "\ue8f4") + "[/font]"
                                
             Button:
                 id: login_btn

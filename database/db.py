@@ -104,7 +104,7 @@ class Database:
             status TEXT NOT NULL DEFAULT 'PENDING',
             created_at TEXT NOT NULL,
             FOREIGN KEY(student_id) REFERENCES students(id)
-        )
+        );
         CREATE TABLE IF NOT EXISTS timetable (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             course_id INTEGER NOT NULL,
@@ -114,21 +114,21 @@ class Database:
             start_time TEXT NOT NULL,
             end_time TEXT NOT NULL,
             room TEXT,
-            FOREIGN KEY (course_id) REFERENSES courses(id)
+            FOREIGN KEY (course_id) REFERENCES courses(id)
         );
         CREATE TABLE IF NOT EXISTS sign (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        student_id INTEGER NOT NULL,
-        timetable_id INTEGER NOT NULL,
-        date TEXT NOT NULL,
-        sign_time TEXT NOT NULL,
-        latitude REAL,
-        longitude REAL,
-        location_status TEXT,
-        signature TEXT,
-        FOREIGN KEY (student_id) REFERENCES students(id),
-        FOREIGN KEY (timetable_id) REFERENCES timetable(id),
-        UNIQUE (student_id, timetable_id, date)
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            timetable_id INTEGER NOT NULL,
+            date TEXT NOT NULL,
+            sign_time TEXT NOT NULL,
+            latitude REAL,
+            longitude REAL,
+            location_status TEXT,
+            signature TEXT,
+            FOREIGN KEY (student_id) REFERENCES students(id),
+            FOREIGN KEY (timetable_id) REFERENCES timetable(id),
+            UNIQUE (student_id, timetable_id, date)
         );
         """)
         self.conn.commit()
@@ -216,22 +216,58 @@ class Database:
 
     # time table
     def get_timetable(self, student_id):
-        pass
-
+        return self.conn.execute("""
+            SELECT t.*, c.course_code, c.course_name
+            FROM timetable t
+            JOIN courses c ON c.id = t.course_id
+            JOIN student_courses sc ON sc.course_id = t.course_id
+            WHERE sc.student_id = ?
+            ORDER BY
+                CASE t.day
+                    WHEN 'Monday' THEN 1
+                    WHEN 'Tuesday' THEN 2
+                    WHEN 'Wednesday' THEN 3
+                    WHEN 'Thursday' THEN 4
+                    WHEN 'Friday' THEN 5
+                    WHEN 'Saturday' THEN 6
+                    WHEN 'Sunday' THEN 7
+                    ELSE 8
+                END,
+                t.start_time
+        """, (student_id,)).fetchall()
+    
     # check if student have already sign
     def have_sign(self, student_id, timetable_id):
-        pass
+        row = self.conn.execute("""
+            SELECT 1 FROM sign
+            WHERE student_id = ?
+              AND timetable_id = ?
+              AND date = ?
+            LIMIT 1
+        """, (student_id, timetable_id, str(date.today()))).fetchone()
+        return row is not None
 
-    # signature
+     # Sign attendance for a lesson.
     def sign(self, student_id, timetable_id, latitude, longitude, signature):
         row = self.conn.execute(
             "SELECT * FROM timetable WHERE id=?", (timetable_id,)
         ).fetchone()
         if not row:
             return False, "lesson not found!"
+        
+        # If not enrolled
+        enrolled = self.conn.execute("""
+            SELECT 1 FROM student_courses
+            WHERE student_id = ? AND course_id = ?
+        """, (student_id, row["course_id"])).fetchone()
+        if not enrolled:
+            return False, "You are not registered for this lesson."
 
+        
+        # If have aread signed
         if self.have_sign(student_id, timetable_id):
             return False, "You have alread signed for this lesson"
+
 
         to_day = datetime.now().strftime("%A")
         atnow = datetime.now().strftime("%H:%M")
@@ -239,6 +275,14 @@ class Database:
             return False, f"This lesson is not today. This lesson is on{row['day']}"
         if not (row["start_time"] <= atnow <= row["end_time"]):
             return False, f"It is not time for this lesson. Lesson time is {row['start_time']} - {row['end_time']}"
+
+        try:
+            latitude = float(latitude)
+            longitude = float(longitude)
+            if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+                return False, "Invalid GPS coordinates."
+        except (TypeError, ValueError):
+            return False, "location is unavailable. Please enable location services."
 
         R = 6371000
         dlat = math.radians(latitude - CHUO_LAT)
@@ -254,9 +298,53 @@ class Database:
                 INSERT INTO sing (student_id, timetable_id, date, sign_time, latitude, longitude, location_status, signatute)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, (student_id, timetable_id, str(date.today()), atnow, latitude, longitude, "PRESENT", signature))
-            return True, ""
-        except Exception as e:
-            return False, f"You have sign successfully!"
+            self.conn.commit() 
+            return True, "You have sign successfully!"
+        
+        except sqlite3.IntegrityError:
+            # Handle duplicate attendance records clearly.
+            self.conn.rollback()
+            return False, "You have already signed for this lesson today."
+        
+        except sqlite3.Error as e:
+            self.conn.rollback()
+            return False, f"Signing failed: {e}"
+
+    
+    # CHANGE STUDENT PASSWORD
+    def change_password(self, student_id, current_password, new_password):
+
+        # Get the student's current password information
+        row = self.conn.execute("""
+            SELECT salt, password_hash
+            FROM users
+            WHERE student_id = ?
+        """, (student_id,)).fetchone()
+        # Check whether the student account exists
+        if not row:
+            return False, "Student account not found."
+        # Verify the current password
+        _, current_hash = hash_password(
+            current_password,
+            row["salt"]
+        )
+        # Reject the request if the current password is incorrect
+        if not secrets.compare_digest(
+            current_hash,
+            row["password_hash"]
+        ):
+            return False, "Current password is incorrect."
+        # Generate a new salt and hash for the new password
+        new_salt, new_hash = hash_password(new_password)
+        # Update the student's password in the database
+        self.conn.execute("""
+            UPDATE users
+            SET salt = ?, password_hash = ?
+            WHERE student_id = ?
+        """, (new_salt, new_hash, student_id))
+        # Save the password changes
+        self.conn.commit()
+        return True, "Password changed successfully."
             
 
     def close(self):
