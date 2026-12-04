@@ -1,20 +1,30 @@
 import sqlite3
 import hashlib
 import secrets
-from datetime import datetime
+import math
+from datetime import datetime, date
 
+# database name / connection
 DB_NAME = "student_management.db"
 
+# codinates 
+CHUO_LAT = -3.3869
+CHUO_LON = 36.6830
+RADIUS_MITA = 200
+
+# hash password
 def hash_password(password, salt=None):
     salt = salt or secrets.token_hex(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 200000).hex()
     return salt, digest
 
+# database and all tables
 class Database:
     def __init__(self, path=DB_NAME):
         self.conn = sqlite3.connect(path)
         self.conn.row_factory = sqlite3.Row
         self.create_tables()
+        # demo data from the tables
         self.seed_demo_data()
 
     def create_tables(self):
@@ -94,10 +104,35 @@ class Database:
             status TEXT NOT NULL DEFAULT 'PENDING',
             created_at TEXT NOT NULL,
             FOREIGN KEY(student_id) REFERENCES students(id)
+        )
+        CREATE TABLE IF NOT EXISTS timetable (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            course_id INTEGER NOT NULL,
+            subject TEXT NOT NULL,
+            lecturer TEXT,
+            day TEXT NOT NULL,
+            start_time TEXT NOT NULL,
+            end_time TEXT NOT NULL,
+            room TEXT,
+            FOREIGN KEY (course_id) REFERENSES courses(id)
+        );
+        CREATE TABLE IF NOT EXISTS sign (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_id INTEGER NOT NULL,
+        timetable_id INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        sign_time TEXT NOT NULL,
+        latitude REAL,
+        longitude REAL,
+        location_status TEXT,
+        signature TEXT,
+        FOREIGN KEY (student_id) REFERENCES students(id),
+        FOREIGN KEY (timetable_id) REFERENCES timetable(id),
+        UNIQUE (student_id, timetable_id, date)
         );
         """)
         self.conn.commit()
-
+    
     def seed_demo_data(self):
         cur = self.conn.cursor()
         cur.execute("SELECT id FROM students WHERE reg_no=?", ("IA/BCS/2026/001",))
@@ -177,6 +212,52 @@ class Database:
                        VALUES(?,?,?,?,?)""", (sid, amount, control, "PENDING", datetime.now().isoformat(timespec="minutes")))
         self.conn.commit()
         return cur.lastrowid, control
+
+
+    # time table
+    def get_timetable(self, student_id):
+        pass
+
+    # check if student have already sign
+    def have_sign(self, student_id, timetable_id):
+        pass
+
+    # signature
+    def sign(self, student_id, timetable_id, latitude, longitude, signature):
+        row = self.conn.execute(
+            "SELECT * FROM timetable WHERE id=?", (timetable_id,)
+        ).fetchone()
+        if not row:
+            return False, "lesson not found!"
+
+        if self.have_sign(student_id, timetable_id):
+            return False, "You have alread signed for this lesson"
+
+        to_day = datetime.now().strftime("%A")
+        atnow = datetime.now().strftime("%H:%M")
+        if row["day"] != to_day:
+            return False, f"This lesson is not today. This lesson is on{row['day']}"
+        if not (row["start_time"] <= atnow <= row["end_time"]):
+            return False, f"It is not time for this lesson. Lesson time is {row['start_time']} - {row['end_time']}"
+
+        R = 6371000
+        dlat = math.radians(latitude - CHUO_LAT)
+        dlon = math.radians(longitude - CHUO_LON)
+        a = math.sin(dlat/2)**2 + math.cos(math.radians(CHUO_LAT)) * math.cons(math.radians(latitude)) * math.sin(dlon/2)**2
+        distance = 2 * R * math.asin(math.sqrt(a))
+        if distance > RADIUS_MITA:
+            return False, f"You are not at the school. Your distance is {int[distance]}m away"
+
+        # if True
+        try:
+            self.conn.execute("""
+                INSERT INTO sing (student_id, timetable_id, date, sign_time, latitude, longitude, location_status, signatute)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """, (student_id, timetable_id, str(date.today()), atnow, latitude, longitude, "PRESENT", signature))
+            return True, ""
+        except Exception as e:
+            return False, f"You have sign successfully!"
+            
 
     def close(self):
         self.conn.close()
