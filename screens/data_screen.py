@@ -52,14 +52,16 @@ KV_DATA = """
                 valign: "middle"
                 text_size: self.size
 
-            # SCROLLVIEW INAFUNGA CONTENT YOTE
+            # SCROLLVIEW CONNECT ALL
             ScrollView:
-                do_scroll_x: False
+                do_scroll_x: True
                 do_scroll_y: True
                 size_hint: 1, 1
                 bar_width: dp(5)
 
+                    
                 BoxLayout:
+                    id: table_box
                     orientation: "vertical"
                     spacing: dp(10)
                     size_hint_y: None
@@ -67,24 +69,64 @@ KV_DATA = """
                     padding: dp(0), dp(0), dp(0), dp(10)
 
                     GridLayout:
-                        cols: 1
-                        spacing: dp(8)
+                        cols: 2
+                        spacing: dp(10)
                         size_hint_y: None
-                        height: dp(100) if root.show_subpages else 0
+                        padding: dp(16), dp(0)
+                        height: dp(60) if root.show_subpages else 0
                         opacity: 1 if root.show_subpages else 0
                         disabled: not root.show_subpages
-
                         Button:
                             text: "Coursework"
-                            size_hint_y: None
+                            font_size: "18sp"
+                            text_size: None, None
+                            size: dp(115), dp(45)
+                            halign: "center"
                             height: dp(45)
+                            background_normal: ""
+                            background_down: ""
+                            background_color: 0, 0, 0, 0
+                            color: 1, 1, 1, 1
                             on_release: app.show_data("coursework")
+                            canvas.before:
+                                Color:
+                                    rgba: get_color_from_hex("#3B5998")
+                                RoundedRectangle:
+                                    pos: self.pos
+                                    size: self.size
+                                    radius: [dp(12)]
 
+                            canvas.after:
+                                Color:
+                                    rgba: get_color_from_hex("#3B5998")
+                                Line:
+                                    width: dp(0.8)
+                                    rounded_rectangle:[self.x, self.y, self.width, self.height, dp(12)]   
                         Button:
-                            text: "Examination Results"
-                            size_hint_y: None
+                            text: "Semester Results"
+                            font_size: "18sp"
+                            text_size: None, None
+                            size: dp(115), dp(45)
+                            halign: "center"
                             height: dp(45)
+                            background_normal: ""
+                            background_down: ""
+                            background_color: 0, 0, 0, 0
+                            color: 1, 1, 1, 1
                             on_release: app.show_data("examination_results")
+                            canvas.before:
+                                Color:
+                                    rgba: get_color_from_hex("#3B5998")
+                                RoundedRectangle:
+                                    pos: self.pos
+                                    size: self.size
+                                    radius: [dp(12)]
+                            canvas.after:
+                                Color:
+                                    rgba: get_color_from_hex("#3B5998")
+                                Line:
+                                    width: dp(0.8)
+                                    rounded_rectangle:[self.x, self.y, self.width, self.height, dp(12)]   
 
                     Label:
                         text: root.content
@@ -94,9 +136,22 @@ KV_DATA = """
                         size_hint_x: 1
                         size_hint_y: None
                         text_size: self.width, None
-                        height: self.texture_size[1] + dp(20)
+                        height: 0 if root.show_subpages else self.texture_size[1] + dp(20)
+                        opacity: 0 if root.show_subpages else 1
+                        disabled: root.show_subpages
                         halign: "left"
                         valign: "top"
+
+                    # TABLE YA COURSEWORK - IMEWEKWA HAPA
+                    BoxLayout:
+                        size_hint_x: None
+                        width: self.minimum_width
+                        orientation: "vertical"
+                        spacing: dp(2)
+                        size_hint_y: None
+                        height: self.minimum_height
+                        padding: dp(0), dp(5), dp(0), dp(5)
+                                        
 
                     Button:
                         text: "Generate Payment Control Number"

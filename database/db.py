@@ -146,7 +146,7 @@ class Database:
         salt, digest = hash_password("student123")
         cur.execute("INSERT INTO users(student_id,salt,password_hash) VALUES(?,?,?)", (sid,salt,digest))
         course_data = [
-            ("CS101", "Object Oriented Programming", "Semester I"),
+            ("CS101", "Introduction to Programming", "Semester I"),
             ("CS102", "Database Systems", "Semester I"),
             ("CS103", "Computer Networks", "Semester I"),
         ]
@@ -167,6 +167,27 @@ class Database:
         cur.execute("INSERT INTO fee_structures(student_id,total_fee) VALUES(?,?)", (sid,1500000))
         cur.execute("""INSERT INTO payments(student_id,amount,control_number,status,created_at)
                        VALUES(?,?,?,?,?)""", (sid,800000,"DEMO-PAID-0001","PAID",datetime.now().isoformat(timespec="minutes")))
+
+        # TIMETABLE - MASOMO 3 YA DEMO TU, YA MWANAFUNZI HUYU
+        def get_cid(code):
+            return cur.execute("SELECT id FROM courses WHERE course_code=?", (code,)).fetchone()[0]
+        timetable_seed = [
+         # Introduction to Programming - CS101
+            (get_cid("CS101"), "Introduction to Programming", "Kasika (Mr Kasika)", "Monday", "07:00", "08:50", "BUNDI LAB"),
+            (get_cid("CS101"), "Introduction to Programming", "Kasika (Mr Kasika)", "Wednesday", "09:10", "10:20", "PG 18"),
+            (get_cid("CS101"), "Introduction to Programming", "Kasika (Mr Kasika)", "Friday", "07:00", "08:00", "BUNDI LAB"),
+            # Database Systems - CS102
+            (get_cid("CS102"), "Database Systems", "Kiwango (Dr Thadei)", "Monday", "07:40", "08:50", "CH1 - B"),
+            (get_cid("CS102"), "Database Systems", "Kasika (Mr Kasika)", "Tuesday", "07:00", "08:00", "LT 2"),
+            (get_cid("CS102"), "Database Systems", "Kiwango (Dr Thadei)", "Thursday", "09:10", "10:20", "LT 2"),
+            # Computer Networks - CS103
+            (get_cid("CS103"), "Computer Networks", "David (Mr Abaran)", "Tuesday", "09:10", "10:20", "PG 18"),
+            (get_cid("CS103"), "Computer Networks", "David (Mr Abaran)", "Wednesday", "15:10", "16:10", "CH7"),
+            (get_cid("CS103"), "Computer Networks", "David (Mr Abaran)", "Friday", "09:10", "10:20", "PG 14"),
+        ]
+        for course_id, subject, lecturer, day, start, end, room in timetable_seed:
+            cur.execute("INSERT INTO timetable (course_id, subject, lecturer, day, start_time, end_time, room) VALUES (?,?,?,?,?,?,?)",
+            (course_id, subject, lecturer, day, start, end, room))   
         self.conn.commit()
 
     def authenticate(self, reg_no, password):
@@ -287,15 +308,15 @@ class Database:
         R = 6371000
         dlat = math.radians(latitude - CHUO_LAT)
         dlon = math.radians(longitude - CHUO_LON)
-        a = math.sin(dlat/2)**2 + math.cos(math.radians(CHUO_LAT)) * math.cons(math.radians(latitude)) * math.sin(dlon/2)**2
+        a = math.sin(dlat/2)**2 + math.cos(math.radians(CHUO_LAT)) * math.cos(math.radians(latitude)) * math.sin(dlon/2)**2
         distance = 2 * R * math.asin(math.sqrt(a))
         if distance > RADIUS_MITA:
-            return False, f"You are not at the school. Your distance is {int[distance]}m away"
+            return False, f"You are not at the school. Your distance is {int(distance)}m away"
 
         # if True
         try:
             self.conn.execute("""
-                INSERT INTO sing (student_id, timetable_id, date, sign_time, latitude, longitude, location_status, signatute)
+                INSERT INTO sign (student_id, timetable_id, date, sign_time, latitude, longitude, location_status, signature)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, (student_id, timetable_id, str(date.today()), atnow, latitude, longitude, "PRESENT", signature))
             self.conn.commit() 

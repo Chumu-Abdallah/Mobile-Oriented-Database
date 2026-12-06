@@ -40,7 +40,7 @@ KV_DASHBOARD = r"""
 #:import get_color_from_hex kivy.utils.get_color_from_hex
 
 
-<HomeCard@Button>:
+<HomeCard>:
     markup: True
     background_normal: ""
     background_down: ""
@@ -555,7 +555,6 @@ KV_DASHBOARD = r"""
 """
 class HomeCard(Button):
     card_color = ListProperty(get_color_from_hex("#FFFFFF"))
-
 # CHANGE PASSWORD SCREEN
 class ChangePasswordScreen(Screen):
 
@@ -580,14 +579,17 @@ class ChangePasswordScreen(Screen):
             new,
             confirm
         )
-        self.status = message
+    
+        if message is None:
+            message = "password changed successfully." if success else "Password not match."
 
-        # Check whether the password was changed
+        self.status = message    
+            
         if success:
-            self.status_color = get_color_from_hex("#16803C")
+            App.get_running_app().show_notice("password changed successfully.", success=True) 
             self.clear_password_fields()
         else:
-            self.status_color = get_color_from_hex("#A50000")
+            App.get_running_app().show_notice("Password not match.", success=False)
 
     # CLEAR PASSWORD INPUT FIELDS
     def clear_password_fields(self):
