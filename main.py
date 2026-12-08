@@ -318,7 +318,7 @@ class StudentManagementApp(App):
             screen.show_subpages = False
             screen.show_payment_action = False
             screen.show_pdf = False
-            screen.ids.table_box.clear_widgets()
+            screen.ids.payments_table_box.clear_widgets()
             screen.content = ""
 
             # --- CHUKUA DATA KUTOKA KWENYE TABLE HALISI ---
@@ -357,7 +357,7 @@ class StudentManagementApp(App):
                 b_rect = Rectangle(pos=banner.pos, size=banner.size)
             banner.bind(pos=lambda *a: setattr(b_rect, 'pos', banner.pos))
             banner.bind(size=lambda *a: setattr(b_rect, 'size', banner.size))
-            screen.ids.table_box.add_widget(banner)
+            screen.ids.payments_table_box.add_widget(banner)
 
             # --- HEADER ---
             header = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(42), spacing=dp(2))
@@ -365,27 +365,38 @@ class StudentManagementApp(App):
                 lbl = Label(text=txt, bold=True, color=(0.11, 0.16, 0.35, 1), size_hint_x=w, halign=hal, valign="middle")
                 lbl.bind(size=lambda inst, *a: setattr(inst, 'text_size', inst.size))
                 header.add_widget(lbl)
-            screen.ids.table_box.add_widget(header)
+            screen.ids.payments_table_box.add_widget(header)
 
             def add_line():
-                line = Widget(size_hint_y=None, height=dp(1))
+                line = Widget(size_hint=(None, None),width=dp(650),height=dp(1))
+
                 with line.canvas.before:
                     Color(0.6, 0.6, 0.6, 1)
                     l_rect = Rectangle(pos=line.pos, size=line.size)
+
                 line.bind(pos=lambda *a, rr=l_rect, w=line: setattr(rr, 'pos', w.pos))
                 line.bind(size=lambda *a, rr=l_rect, w=line: setattr(rr, 'size', w.size))
-                screen.ids.table_box.add_widget(line)
+
+                screen.ids.payments_table_box.add_widget(line)
+
 
             def add_row(type_txt, debit_txt, credit_txt, balance_txt, bold=False):
-                row = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(42), spacing=dp(2))
-                for txt, w, hal in [(type_txt, 0.32, "left"), (debit_txt, 0.22, "center"), (credit_txt, 0.22, "center"), (balance_txt, 0.24, "center")]:
-                    lbl = Label(text=txt, bold=bold, color=(0.11, 0.16, 0.35, 1), size_hint_x=w, halign=hal, valign="middle")
-                    lbl.bind(size=lambda inst, *a: setattr(inst, 'text_size', inst.size))
+
+                row = BoxLayout(orientation="horizontal",size_hint=(None, None),width=dp(650),height=dp(42),spacing=dp(2))
+
+                for txt, w, hal in [(type_txt, 260, "left"),(debit_txt, 130, "center"),(credit_txt, 130, "center"),(balance_txt, 130, "center")]:
+                    lbl = Label(text=txt,bold=bold,color=(0.11, 0.16, 0.35, 1),size_hint_x=None,width=dp(w),halign=hal,valign="middle")
+
+                    lbl.bind(size=lambda inst, *a:setattr(inst, 'text_size', inst.size))
+
                     row.add_widget(lbl)
-                screen.ids.table_box.add_widget(row)
+
+                # Ongeza row mara moja baada ya columns zote
+                screen.ids.payments_table_box.add_widget(row)
+
+                # Ongeza mstari
                 add_line()
 
-            add_line()
             # --- TUITION FEE kutoka fee_structures.total_fee ---
             balance = -total_fees
             add_row("Tuition Fee", f"{total_fees:.0f}", "", f"{balance:.0f}")
@@ -404,7 +415,7 @@ class StudentManagementApp(App):
             btn = Button(text="Generate Control Number", background_normal="", background_color=(0.12, 0.16, 0.65, 1), color=(1, 1, 1, 1), bold=True)
             btn.bind(on_release=lambda *a: self.make_payment_request())
             btn_box.add_widget(btn)
-            screen.ids.table_box.add_widget(btn_box)
+            screen.ids.payments_table_box.add_widget(btn_box)
             add_line()
             # --- TOTAL ---
             add_row("Total", "", f"{total_paid:.0f}", f"{balance:.0f}", bold=True)
@@ -681,14 +692,14 @@ class StudentManagementApp(App):
         try:
             webbrowser.open("https://iaa.ac.tz/oas/S")
         except Exception as e:
-                    return f"failed to open isms: {e}" 
+            return f"failed to open OAS: {e}" 
 
     # LINK TO UNIVERSIT WEB
     def iaa_web(self):
         try:
             webbrowser.open("https://iaa.act.tz")
         except Exception as e:
-            return f"failed to open IAA web: {e}"                   
+            return f"failed to open IAA web: {e}"
 
 
     # LOGOUT TO THE APP

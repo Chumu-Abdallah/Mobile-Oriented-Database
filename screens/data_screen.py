@@ -51,12 +51,10 @@ KV_DATA = """
 
             # SCROLLVIEW CONNECT ALL
             ScrollView:
-                do_scroll_x: True
+                do_scroll_x: False
                 do_scroll_y: True
                 size_hint: 1, 1
                 bar_width: dp(4)
-                
-
                     
                 BoxLayout:
                     id: table_box
@@ -144,9 +142,9 @@ KV_DATA = """
                     ScrollView:
                         id: table_scroll
                         do_scroll_x: True
-                        do_scroll_y: True
-                        size_hint: 1, None
-                        height: dp(400)
+                        do_scroll_y: False
+                        height: 0 if root.heading == "Payments" else dp(400)
+                        opacity: 0 if root.heading == "Payments" else 1
                         bar_width: dp(4)
                         scroll_type: ['bars', 'content']
 
@@ -158,6 +156,27 @@ KV_DATA = """
                             size_hint_y: None
                             height: self.minimum_height
                             padding: dp(0), dp(5), dp(0), dp(5)
+
+                    # PAYMENTS TABLE - CONTAINER MPYA
+                    ScrollView:
+                        id: payments_scroll
+                        do_scroll_x: True
+                        do_scroll_y: True
+                        size_hint: 1, None
+                        height: dp(400) if root.heading == "Payments" else 0
+                        opacity: 1 if root.heading == "Payments" else 0
+                        disabled: root.heading != "Payments"
+                        bar_width: dp(4)
+                        scroll_type: ['bars', 'content']
+
+                        BoxLayout:
+                            id: payments_table_box
+                            orientation: "vertical"
+                            size_hint: None, None
+                            width: dp(650)
+                            height: self.minimum_height
+                            spacing: dp(2)
+                            padding: dp(0), dp(5), dp(0), dp(5)        
                                         
 
                     Button:

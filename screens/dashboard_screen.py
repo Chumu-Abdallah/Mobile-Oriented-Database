@@ -182,16 +182,16 @@ KV_DASHBOARD = r"""
                     height: dp(110)
                 
                     HomeCard:
-                        text: "[size=50][font=MaterialIcons]\ue80c[/font][/size]\n[size=19]E-leanging[/size]"
-                        on_release: app.eleaning("https://elearning.iaa.ac.tz")
+                        text: "[size=50][font=MaterialIcons]\ue865[/font][/size]\n[size=19]E-leanging[/size]"
+                        on_release: app.eleaning()
                 
-                        HomeCard:
-                        text: "[size=50][font=MaterialIcons]\ue9ba[/font][/size]\n[size=19]Isms-web[/size]"
-                        on_release: app.oas("https://iaa.ac.tz/oas/S")
+                    HomeCard:
+                        text: "[size=50][font=MaterialIcons]\ue9f4[/font][/size]\n[size=19]OAS[/size]"
+                        on_release: app.oas()
                 
-                        HomeCard:
-                        text: "[size=50][font=MaterialIcons]\ue897[/font][/size]\n[size=19]OAS[/size]"
-                        on_release: app.iaa_web("https://iaa.act.tz")
+                    HomeCard:
+                        text: "[size=50][font=MaterialIcons]\ue871[/font][/size]\n[size=19]IAA[/size]"
+                        on_release: app.iaa_web()
                                 
 
                     
