@@ -123,6 +123,7 @@ KV_DASHBOARD = r"""
                     halign: "left"
                     valign: "middle"
                     text_size: self.width, None
+
                 # TYPING ANIMATION LABEL    
                 Label:
                     id: typing_label
@@ -174,6 +175,25 @@ KV_DASHBOARD = r"""
                         text: "[size=50][font=MaterialIcons]\ue897[/font][/size]\n[size=19]Change\nPassword[/size]"
                         on_release: app.root.get_screen("dashboard").ids.page_manager.current = "change_password"
 
+                GridLayout:
+                    cols: 3
+                    spacing: dp(10)
+                    size_hint_y: None
+                    height: dp(110)
+                
+                    HomeCard:
+                        text: "[size=50][font=MaterialIcons]\ue80c[/font][/size]\n[size=19]E-leanging[/size]"
+                        on_release: app.eleaning("https://elearning.iaa.ac.tz")
+                
+                        HomeCard:
+                        text: "[size=50][font=MaterialIcons]\ue9ba[/font][/size]\n[size=19]Isms-web[/size]"
+                        on_release: app.oas("https://iaa.ac.tz/oas/S")
+                
+                        HomeCard:
+                        text: "[size=50][font=MaterialIcons]\ue897[/font][/size]\n[size=19]OAS[/size]"
+                        on_release: app.iaa_web("https://iaa.act.tz")
+                                
+
                     
 # CHANGE PASSWORD PAGE
 <ChangePasswordScreen>:
@@ -222,6 +242,8 @@ KV_DASHBOARD = r"""
                         Line:
                             rounded_rectangle: self.x, self.y, self.width, self.height, 8
                             width: 1.1
+
+                # VIEW AND HIDE PASSWORD            
                 Button:
                     id: toggle_password
                     text: "[font=MaterialIcons]\ue8f4[/font]"
@@ -245,7 +267,7 @@ KV_DASHBOARD = r"""
                     id: new_password
                     background_normal: ""
                     vbackground_down: ""
-                    hint_text: "Current Password"
+                    hint_text: "New Password"
                     password: True
                     multiline: False
                     size_hint_y: None
@@ -258,6 +280,7 @@ KV_DASHBOARD = r"""
                             rounded_rectangle: self.x, self.y, self.width, self.height, 8
                             width: 1.1
 
+                # VIEW AND HIDE PASSWORD
                 Button:
                     id: toggle_password
                     text: "[font=MaterialIcons]\ue8f4[/font]"
@@ -281,7 +304,7 @@ KV_DASHBOARD = r"""
                     id: confirm_password
                     background_normal: ""
                     background_down: ""
-                    hint_text: "Current Password"
+                    hint_text: "Confirm New Password"
                     password: True
                     multiline: False
                     size_hint_y: None
@@ -295,6 +318,7 @@ KV_DASHBOARD = r"""
                             rounded_rectangle: self.x, self.y, self.width, self.height, 8
                             width: 1.1
 
+                # VIEW AND HIDE PASSWORD
                 Button:
                     id: toggle_password
                     text: "[font=MaterialIcons]\ue8f4[/font]"
@@ -309,21 +333,12 @@ KV_DASHBOARD = r"""
                     on_release:
                         current_password.password = not current_password.password
                         self.text = "[font=MaterialIcons]" + ("\ue8f5" if current_password.password else "\ue8f4") + "[/font]"
-                    
-            # STATUS MESSAGE
-            Label:
-                text: root.status
-                color: root.status_color
-                font_size: "14sp"
-                size_hint_y: None
-                height: dp(42)
-                halign: "center"
-                valign: "middle"
-                text_size: self.size
+            
 
             # CHANGE PASSWORD BUTTON
             Button:
                 text: "Save"
+                font_size: "24sp"
                 background_normal: ""
                 background_down: ""
                 size_hint: None, None
@@ -331,7 +346,7 @@ KV_DASHBOARD = r"""
                 pos_hint: {"center_x": 0.5}
                 height: dp(50)
                 background_normal: ""
-                background_color: get_color_from_hex("#1E2A5A")
+                background_color: get_color_from_hex("#008000")
                 on_release: root.submit_password_change()
                 canvas.after:
                     Color:
@@ -391,8 +406,10 @@ KV_DASHBOARD = r"""
                         text_size: self.width, None
 
                 Label:
-                    text: "⚙"
-                    font_size: "28sp"
+                    markup: True
+                    text: "[size=40][font=MaterialIcons]\ue8b8[/font][/size]"
+                    color: 1, 1, 1, 1
+                    font_size: "22sp"
                     color: get_color_from_hex("#FFFFFF")
                     size_hint_x: None
                     width: dp(38)
@@ -604,9 +621,8 @@ class HomeContentScreen(Screen):
         if hasattr(self, "typing_event") and self.typing_event:
             self.typing_event.cancel()
         self.full_text = (
-            "Welcome to the Institute of Accountancy Arusha (IAA). "
-            "You can now view your profile, the Modules you are studying, and your coursework, "
-            "you can also check your examination details, examination results, and payment information through this platform."
+            "Welcome to IAA! Access your profile, modules, coursework, timetable, "
+            "results, and payment information through this platform."
         )
         self.current_text = ""
         self.index = 0

@@ -9,10 +9,10 @@
 title = ISMS_APP
 
 # (str) Package name
-package.name = ISMS_APP
+package.name = chumu
 
 # (str) Package domain (needed for android/ios packaging)
-package.domain = org.test
+package.domain = org.chumu
 
 # (str) Source code where the main.py live
 source.dir = .
@@ -49,10 +49,10 @@ requirements = python3,kivy,kivymd,pillow,requests
 # requirements.source.kivy = ../../kivy
 
 # (str) Presplash of the application
-#presplash.filename = %(source.dir)s/data/presplash.png
+presplash.filename = %(source.dir)s/data/logo.png
 
 # (str) Icon of the application
-#icon.filename = %(source.dir)s/data/icon.png
+icon.filename = %(source.dir)s/data/icon.png
 
 # (list) Supported orientations
 # Valid options are: landscape, portrait, portrait-reverse, landscape-reverse, or all

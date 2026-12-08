@@ -19,10 +19,8 @@ KV_DATA = """
         orientation: "vertical"
         padding: dp(16)
         spacing: dp(12)
-
         canvas.before:
             Color:
-             
                 rgba: get_color_from_hex("#A8A8A8")
             Rectangle:
                 pos: self.pos
@@ -32,7 +30,6 @@ KV_DATA = """
             orientation: "vertical"
             padding: dp(16)
             spacing: dp(12)
-
             canvas.before:
                 Color:
                     rgba: get_color_from_hex("#FFFFFF")
@@ -57,7 +54,8 @@ KV_DATA = """
                 do_scroll_x: True
                 do_scroll_y: True
                 size_hint: 1, 1
-                bar_width: dp(5)
+                bar_width: dp(4)
+                
 
                     
                 BoxLayout:
@@ -143,14 +141,23 @@ KV_DATA = """
                         valign: "top"
 
                     # TABLE YA COURSEWORK - IMEWEKWA HAPA
-                    BoxLayout:
-                        size_hint_x: None
-                        width: self.minimum_width
-                        orientation: "vertical"
-                        spacing: dp(2)
-                        size_hint_y: None
-                        height: self.minimum_height
-                        padding: dp(0), dp(5), dp(0), dp(5)
+                    ScrollView:
+                        id: table_scroll
+                        do_scroll_x: True
+                        do_scroll_y: True
+                        size_hint: 1, None
+                        height: dp(400)
+                        bar_width: dp(4)
+                        scroll_type: ['bars', 'content']
+
+                        BoxLayout:
+                            size_hint_x: None
+                            width: self.minimum_width
+                            orientation: "vertical"
+                            spacing: dp(2)
+                            size_hint_y: None
+                            height: self.minimum_height
+                            padding: dp(0), dp(5), dp(0), dp(5)
                                         
 
                     Button:

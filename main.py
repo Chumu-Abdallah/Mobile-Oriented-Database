@@ -18,6 +18,7 @@ from kivy.uix.modalview import ModalView
 from kivy.animation import Animation
 from kivy.uix.popup import Popup 
 from kivy.properties import NumericProperty, BooleanProperty
+import webbrowser
 
 class DrawIcon(Widget):
     progress = NumericProperty(0)
@@ -94,20 +95,24 @@ class StudentManagementApp(App):
         home_screen.start_typing()
         
     def show_notice(self, message, success=False):
-        box = BoxLayout(orientation="vertical", padding=dp(20), spacing=dp(10))
+        box = BoxLayout(orientation="vertical", padding=[dp(20), dp(12)], spacing=dp(8))
         with box.canvas.before:
             Color(1, 1, 1, 1)
             rect = Rectangle(size=box.size, pos=box.pos)
         box.bind(size=lambda *a: setattr(rect, 'size', box.size), pos=lambda *a: setattr(rect, 'pos', box.pos))
-        icon = DrawIcon(success=success, size_hint=(None, None), size=(dp(70), dp(70)), pos_hint={"center_x": 0.5})
+        icon = DrawIcon(success=success, size_hint=(None, None), size=(dp(65), dp(65)), pos_hint={"center_x": 0.5})
         title = Label(text="Success" if success else "Failed", font_size="22sp", bold=True, color=(0.2, 0.2, 0.2, 1), size_hint_y=None, height=dp(30))
-        msg = Label(text=message, font_size="17sp", color=(0.3,0.3,0.3,1), size_hint_y=None, height=dp(30))
+        msg = Label(text=message, font_size="17sp", color=(0.3,0.3,0.3,1), size_hint_y=None, height=dp(30))  # haline="cernter", valine="middle"))
+        msg.bind(width=lambda instance, value: setattr(instance, "text_size", (value, None)))
+        msg.bind(texture_size=lambda instance, value: setattr(instance, "height", value[1] + dp(10)))
+        msg.halign = "center"
+        msg.valign = "middle"
         btn = Button(text="OK", size_hint=(None, None), size=(dp(90), dp(40)), pos_hint={"center_x": 0.5}, background_normal="", background_color=(0.12, 0.45,0.095,1), color=(1,1,1,1), bold=True)
         box.add_widget(icon)
         box.add_widget(title)
         box.add_widget(msg)
         box.add_widget(btn)
-        popup = Popup(title="", content=box, size_hint=(0.6, None), height=dp(260), auto_dismiss=False, separator_height=0)
+        popup = Popup(title="", content=box, size_hint=(0.89, None), height=dp(280), auto_dismiss=False, separator_height=0)
         btn.bind(on_release=lambda *a: popup.dismiss())
         popup.open()    
         Animation(progress=1, duration=1, t="out_quad").start(icon)
@@ -664,6 +669,29 @@ class StudentManagementApp(App):
         )
         return success, message
 
+    # LINK E-LEANING TO THE APP
+    def eleaning(self):
+        try:
+            webbrowser.open("https://elearning.iaa.ac.tz")
+        except Exception as e:
+            return f"failed to open E-leaning: {e}" 
+
+    # LINK TO ISMS    
+    def oas(self):
+        try:
+            webbrowser.open("https://iaa.ac.tz/oas/S")
+        except Exception as e:
+                    return f"failed to open isms: {e}" 
+
+    # LINK TO UNIVERSIT WEB
+    def iaa_web(self):
+        try:
+            webbrowser.open("https://iaa.act.tz")
+        except Exception as e:
+            return f"failed to open IAA web: {e}"                   
+
+
+    # LOGOUT TO THE APP
     def logout(self):
         self.current_student = None
         self.current_view = ""
