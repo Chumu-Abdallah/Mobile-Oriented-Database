@@ -135,13 +135,13 @@ class Database:
     
     def seed_demo_data(self):
         cur = self.conn.cursor()
-        cur.execute("SELECT id FROM students WHERE reg_no=?", ("IA/BCS/2026/001",))
+        cur.execute("SELECT id FROM students WHERE reg_no=?", ("BCS-001-2026",))
         if cur.fetchone():
             return
         cur.execute("""INSERT INTO students(reg_no,full_name,programme,department,academic_year,semester)
                        VALUES(?,?,?,?,?,?)""",
-                    ("IA/BCS/2026/001", "Chumu", "Bachelor of Computer Science",
-                     "Computer Science", "2026/2027", "Semester I"))
+                    ("BCS-001-2026", "Demo Student", "Bachelor of Computer Science",
+                     "Computer Science", "2026/2027", "SEMI I"))
         sid = cur.lastrowid
         salt, digest = hash_password("student123")
         cur.execute("INSERT INTO users(student_id,salt,password_hash) VALUES(?,?,?)", (sid,salt,digest))

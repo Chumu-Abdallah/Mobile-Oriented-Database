@@ -20,6 +20,7 @@ from kivy.uix.popup import Popup
 from kivy.properties import NumericProperty, BooleanProperty
 import webbrowser
 
+
 class DrawIcon(Widget):
     progress = NumericProperty(0)
     success = BooleanProperty(True)
@@ -164,6 +165,13 @@ class StudentManagementApp(App):
                 f"[b]Department:[/b] {s['department']}"
             )
 
+
+        elif section == "examination":
+            screen.heading = "Examination Number"
+            screen.show_pdf = True
+            screen.show_subpages = False
+            screen.content = "Your examination permit is ready. Click Download PDF."
+
         elif section == "courses":
             screen.heading = "My Courses"
             rows = self.db.get_courses(s["id"])
@@ -282,21 +290,9 @@ class StudentManagementApp(App):
                     line.bind(pos=lambda *a, rr=l_rect, w=line: setattr(rr, 'pos', w.pos))
                     line.bind(size=lambda *a, rr=l_rect, w=line: setattr(rr, 'size', w.size))
                     screen.ids.table_box.add_widget(line)
-
             screen.status = f"Modules {len(rows)} zimepatikana"
+
             
-            """"
-        elif section == "examination_results":
-            screen.heading = "Examination Results"
-            rows = self.db.get_results(s["id"])
-            screen.content = "\n\n".join([
-                f"[b]{r['course_code']} — {r['course_name']}[/b]\n"
-                f"Examination: {r['exam_mark']}\n"
-                f"Total: {r['total']}\n"
-                f"Grade: {r['grade']}"
-                for r in rows
-            ]) or "No examination results."
-            """
         elif section == "results":
             screen.heading = "Semester Results"
 
@@ -321,13 +317,34 @@ class StudentManagementApp(App):
             screen.ids.payments_table_box.clear_widgets()
             screen.content = ""
 
-            # --- CHUKUA DATA KUTOKA KWENYE TABLE HALISI ---
-            # 1. Kutoka students - s tayari ina academic_year, semester
+            from kivy.core.window import Window
+            
+            # responsive screen
+            FS = max(7, min(14, Window.width * 0.025))
+            ROW_H = max(dp(20), Window.width * 0.09)
+
+            # Responsive table
+            def update_responsive(*args):
+                global FS, ROW_H
+                FS = max(7, min(14, Window.width * 0.025))
+                ROW_H = max(dp(20), Window.width * 0.09)
+
+                for widget in screen.ids.payments_table_box.walk():
+                    if isinstance(widget, Label):
+                     widget.font_size = FS
+                    elif isinstance(widget, Button):
+                        widget.font_size = max(7, FS * 0.65)
+                    if isinstance(widget, BoxLayout):
+                        if widget.height > dp(1):
+                            widget.height = ROW_H
+
+            # ---OBTAIN DATA FROM THE REAL TABLE---
+            # 1. from students - s 
             level_txt = f"{s.get('academic_year','')} - {s.get('semester','')}".strip(" - ")
             if not level_txt:
-                level_txt = "Level 4 Year 1"
+                level_txt = "Level 7 Year 2"
 
-            # 2. Kutoka fee_structures
+            # 2. From fee_structures
             total_fees = 0
             try:
                 conn = getattr(self.db, "conn", None) or getattr(self.db, "connection", None) or getattr(self.db, "db", None)
@@ -339,7 +356,7 @@ class StudentManagementApp(App):
             except Exception as e:
                 print("fee_structures error:", e)
 
-            # 3. Kutoka payments
+            # 3. From payments
             reqs = []
             try:
                 cur.execute("SELECT control_number, amount, status, created_at FROM payments WHERE student_id=? ORDER BY created_at ASC", (s["id"],))
@@ -347,9 +364,9 @@ class StudentManagementApp(App):
             except Exception as e:
                 print("payments error:", e)
 
-            # --- BANNER - Level kutoka students ---
-            banner = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(50), padding=dp(10))
-            banner_lbl = Label(text=level_txt, bold=True, color=(1, 1, 1, 1), halign="center", valign="middle")
+            # --- BANNER - Level from students ---
+            banner = BoxLayout(orientation="horizontal", size_hint_y=None, height=ROW_H, padding=dp(10))
+            banner_lbl = Label(text=level_txt, bold=True,  font_size=FS, color=(1, 1, 1, 1), halign="center", valign="middle")
             banner_lbl.bind(size=lambda inst, *a: setattr(inst, 'text_size', inst.size))
             banner.add_widget(banner_lbl)
             with banner.canvas.before:
@@ -360,47 +377,36 @@ class StudentManagementApp(App):
             screen.ids.payments_table_box.add_widget(banner)
 
             # --- HEADER ---
-            header = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(42), spacing=dp(2))
+            header = BoxLayout(orientation="horizontal", size_hint_y=None, height=ROW_H, spacing=dp(2))
             for txt, w, hal in [("TYPE", 0.32, "left"), ("DEBIT", 0.22, "center"), ("CREDIT", 0.22, "center"), ("BALANCE", 0.24, "center")]:
-                lbl = Label(text=txt, bold=True, color=(0.11, 0.16, 0.35, 1), size_hint_x=w, halign=hal, valign="middle")
+                lbl = Label(text=txt, bold=True,font_size=FS, color=(0.11, 0.16, 0.35, 1), size_hint_x=w, halign=hal, valign="middle")
                 lbl.bind(size=lambda inst, *a: setattr(inst, 'text_size', inst.size))
                 header.add_widget(lbl)
             screen.ids.payments_table_box.add_widget(header)
 
             def add_line():
-                line = Widget(size_hint=(None, None),width=dp(650),height=dp(1))
-
+                line = Widget(size_hint=(1, None), height=dp(1))
                 with line.canvas.before:
                     Color(0.6, 0.6, 0.6, 1)
                     l_rect = Rectangle(pos=line.pos, size=line.size)
-
                 line.bind(pos=lambda *a, rr=l_rect, w=line: setattr(rr, 'pos', w.pos))
                 line.bind(size=lambda *a, rr=l_rect, w=line: setattr(rr, 'size', w.size))
-
                 screen.ids.payments_table_box.add_widget(line)
 
 
             def add_row(type_txt, debit_txt, credit_txt, balance_txt, bold=False):
-
-                row = BoxLayout(orientation="horizontal",size_hint=(None, None),width=dp(650),height=dp(42),spacing=dp(2))
-
-                for txt, w, hal in [(type_txt, 260, "left"),(debit_txt, 130, "center"),(credit_txt, 130, "center"),(balance_txt, 130, "center")]:
-                    lbl = Label(text=txt,bold=bold,color=(0.11, 0.16, 0.35, 1),size_hint_x=None,width=dp(w),halign=hal,valign="middle")
-
+                row = BoxLayout(orientation="horizontal",size_hint=(1, None),height=ROW_H,spacing=dp(2))
+                for txt, w, hal in [(type_txt, 0.32, "left"),(debit_txt, 0.22, "center"),(credit_txt, 0.22, "center"),(balance_txt, 0.24, "center")]:
+                    lbl = Label(text=txt,bold=bold,font_size=FS,color=(0.11, 0.16, 0.35, 1),size_hint_x=w,halign=hal,valign="middle")
                     lbl.bind(size=lambda inst, *a:setattr(inst, 'text_size', inst.size))
-
                     row.add_widget(lbl)
-
-                # Ongeza row mara moja baada ya columns zote
+                # add row once
                 screen.ids.payments_table_box.add_widget(row)
-
-                # Ongeza mstari
                 add_line()
 
             # --- TUITION FEE kutoka fee_structures.total_fee ---
             balance = -total_fees
             add_row("Tuition Fee", f"{total_fees:.0f}", "", f"{balance:.0f}")
-
             # --- MALIPO kutoka payments ---
             total_paid = 0
             for ctrl, amt, status, created in reqs:
@@ -411,8 +417,8 @@ class StudentManagementApp(App):
                 add_row(str(ctrl), "", f"{amt:.0f}", f"{balance:.0f}")
 
             # --- BUTTON ---
-            btn_box = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(58), padding=[dp(20), dp(5), dp(20), dp(5)])
-            btn = Button(text="Generate Control Number", background_normal="", background_color=(0.12, 0.16, 0.65, 1), color=(1, 1, 1, 1), bold=True)
+            btn_box = BoxLayout(orientation="horizontal", size_hint_y=None,  height=ROW_H + dp(16), padding=[dp(20), dp(5), dp(20), dp(5)])
+            btn = Button(text="Generate Control Number", font_size=FS, background_normal="", background_color=(0.12, 0.16, 0.65, 1), color=(1, 1, 1, 1), bold=True)
             btn.bind(on_release=lambda *a: self.make_payment_request())
             btn_box.add_widget(btn)
             screen.ids.payments_table_box.add_widget(btn_box)
@@ -428,7 +434,7 @@ class StudentManagementApp(App):
             screen.show_pdf = False
             screen.show_payment_action = False
             screen.show_subpages = False
-            screen.ids.table_box.clear_widgets()
+            screen.ids.table_content_box.clear_widgets()
             screen.content = ""
 
             # Get timetable records for the logged-in student - kutoka kwenye DB, kwa kozi yake tu
@@ -458,12 +464,12 @@ class StudentManagementApp(App):
                         lessons_by_day[day].append(r)
 
                 # --- HEADER: DAY | 07:00 08:00 09:00 ... 20:00 ---
-                header = BoxLayout(orientation="horizontal", size_hint_y=None, width=dp(1150), height=dp(36), spacing=dp(1))
+                header = BoxLayout(orientation="horizontal", size_hint=(None, None), width=dp(1150), height=dp(36), spacing=dp(1))
                 day_h = Label(text="DAY", bold=True, color=(1,1,1,1), size_hint_x=0.15, halign="center", valign="middle")
                 day_h.bind(size=lambda inst, *a: setattr(inst, 'text_size', inst.size))
                 header.add_widget(day_h)
-                time_area = BoxLayout(orientation="horizontal", size_hint_x=0.85, spacing=dp(1))
-                for h in range(7, 21):
+                time_area = BoxLayout(orientation="horizontal", size_hint_x=0.85, spacing=dp(0))
+                for h in range(7, 22):
                     tl = Label(text=f"{h:02d}:00", bold=True, font_size="10sp", color=(1,1,1,1), halign="center", valign="middle", size_hint_x=1.0/TOTAL)
                     time_area.add_widget(tl)
                 header.add_widget(time_area)
@@ -472,15 +478,15 @@ class StudentManagementApp(App):
                     hr = Rectangle(pos=header.pos, size=header.size)
                 header.bind(pos=lambda *a: setattr(hr, 'pos', header.pos))
                 header.bind(size=lambda *a: setattr(hr, 'size', header.size))
-                screen.ids.table_box.add_widget(header)
-                screen.ids.table_box.size_hint_x = None
-                screen.ids.table_box.width = dp(1150)
+                screen.ids.table_content_box.add_widget(header)
+                screen.ids.table_content_box.size_hint_x = None
+                screen.ids.table_content_box.width = dp(1150)
 
-                # --- KILA SIKU NI ROW MOJA ---
+                # ---DAY ROW 1 ---
                 for day in DAYS:
-                    row = BoxLayout(orientation="horizontal", size_hint_y=None, width=dp(1150), height=dp(175), spacing=dp(1))
+                    row = BoxLayout(orientation="horizontal", size_hint=(None, None), width=dp(1150), height=dp(175), spacing=dp(1))
 
-                    # 1. SIKU kushoto
+                    # 1. ONE DAY LEFT
                     day_box = BoxLayout(orientation="horizontal", size_hint_x=0.15)
                     day_lbl = Label(text=day.upper(), bold=True, color=(1,1,1,1), halign="center", valign="middle")
                     day_lbl.bind(size=lambda inst, *a: setattr(inst, 'text_size', inst.size))
@@ -492,7 +498,7 @@ class StudentManagementApp(App):
                     day_box.bind(size=lambda *a, rr=d_rect, w=day_box: setattr(rr, 'size', w.size))
                     row.add_widget(day_box)
 
-                    # 2. ENE O LA MASOMO YA SIKU HIYO
+                    # 2. LESSON AREA
                     area = BoxLayout(orientation="horizontal", size_hint_x=0.85, spacing=dp(1))
                     with area.canvas.before:
                         Color(0.96, 0.96, 0.96, 1)
@@ -506,12 +512,15 @@ class StudentManagementApp(App):
                         signed = self.db.have_sign(s["id"], r["id"])
                         attendance_status = "Signed" if signed else "Not signed yet"
 
-                        # Mahali na upana kulingana na muda halisi wa DB
+                        # POSITION
                         start = max(time_to_float(r["start_time"]), DAY_START)
                         end = min(time_to_float(r["end_time"]), DAY_END)
+                        if end <= start:
+                            continue
                         w_pos = max((end - start) / TOTAL, 0.12)
+                        
 
-                        # CARD YA SOMO - ile ile yako ya awali
+                        # CARD OF LESSON
                         gap = (start - cursor) / TOTAL
                         if gap > 0.01:
                             area.add_widget(Widget(size_hint_x=gap))
@@ -533,31 +542,62 @@ class StudentManagementApp(App):
                         l5.bind(size=lambda inst, *a: setattr(inst, 'text_size', inst.size))
                         card.add_widget(l5)
 
-                        # BUTTON YA SIGN - ile ile ya awali, MOJA TU
-                        sign_btn = Button(text="SIGNED" if signed else "Sign Attendance", size_hint_y=None, height=dp(32), background_normal="", background_color=(0.1, 0.6, 0.2, 1) if signed else (0.12, 0.16, 0.65, 1), color=(1, 1, 1, 1), bold=True, font_size="11sp", disabled=signed)
-                        sign_btn.bind(on_press=lambda btn, lesson_id=r["id"]: self.sign_for_lesson(lesson_id, -3.3869, 36.6830))
-                        card.add_widget(sign_btn)
+                        # BUTTON OF SIGN
+                        sign_btn = Button(
+                            text="SIGNED" if signed else "Sign Attendance",
+                            size_hint=(1, None),
+                            height=dp(32),
+                            background_normal="",
+                            background_color=(0.1, 0.6, 0.2, 1) if signed else (0.12, 0.16, 0.65, 1),
+                            color=(1, 1, 1, 1),
+                            bold=True,
+                            font_size=14,
+                            halign="center",
+                            valign="middle",
+                            shorten=True,
+                            shorten_from="right",
+                            disabled=signed
+                        )
 
+                        # CHANGE FONT SIZE
+                        def resize_button_text(btn, *args):
+                            btn.font_size = max(7, min(14, btn.width * 0.5))
+                            btn.text_size = (max(1, btn.width - dp(8)), btn.height)
+
+                        # BUTTON
+                        sign_btn.bind(size=resize_button_text)
+
+                        # ADD FONT SIZE
+                        resize_button_text(sign_btn)
+
+                        # SING ATTENDANCE
+                        sign_btn.bind(
+                            on_press=lambda btn, lesson_id=r["id"]:
+                            self.sign_for_lesson(lesson_id, -3.3869, 36.6830)
+                        )
+
+                        # ADD BUTTON INTO CARD
+                        card.add_widget(sign_btn)
                         with card.canvas.before:
                             Color(0.95, 0.85, 0.85, 1)
                             cr = Rectangle(pos=card.pos, size=card.size)
                         card.bind(pos=lambda *a, rr=cr, w=card: setattr(rr, 'pos', w.pos))
                         card.bind(size=lambda *a, rr=cr, w=card: setattr(rr, 'size', w.size))
-                    area.add_widget(card)
-                    cursor = end
+                        area.add_widget(card)
+                        #cursor = end
+                        cursor = max(cursor, end)
+
                     if cursor < DAY_END:
                         area.add_widget(Widget(size_hint_x=(DAY_END - cursor) / TOTAL))
                     row.add_widget(area)
-                    screen.ids.table_box.add_widget(row)
-
+                    screen.ids.table_content_box.add_widget(row)
                     line = Widget(size_hint_y=None, height=dp(1))
                     with line.canvas.before:
                         Color(0.7, 0.7, 0.7, 1)
                         lr = Rectangle(pos=line.pos, size=line.size)
                     line.bind(pos=lambda *a, rr=lr, w=line: setattr(rr, 'pos', w.pos))
                     line.bind(size=lambda *a, rr=lr, w=line: setattr(rr, 'size', w.size))
-                    screen.ids.table_box.add_widget(line)
-                    
+                    screen.ids.table_content_box.add_widget(line)
             screen = pm.get_screen(screen_name)
             pm.current = screen_name
             screen.status = ""
@@ -569,13 +609,7 @@ class StudentManagementApp(App):
         if s is None:
             return
         try:
-            success, message = self.db.sign(
-                s["id"],
-                timetable_id,
-                latitude,
-                longitude,
-                s["full_name"]
-            )
+            success, message = self.db.sign(s["id"],timetable_id,latitude,longitude,s["full_name"])
             self.show_data("timetable")
             screen = self.get_page_manager().get_screen("timetable")
             screen.status = message
@@ -584,56 +618,33 @@ class StudentManagementApp(App):
             screen = self.get_page_manager().get_screen("timetable")
             screen.status = str(exc)
             self.show_notice(str(exc), success=False)  # <- MPYA
+
     def make_payment_request(self):
-        payment_id, control = self.db.create_payment(
-            self.current_student["id"],
-            100000
-        )
-
+        payment_id, control = self.db.create_payment(self.current_student["id"],100000)
         self.current_payment_id = payment_id
-
         self.show_data("payments")
-
         screen = self.get_page_manager().get_screen("payments")
-
         screen.status = (
-            f"Demo payment request created: {control} "
-            "(TZS 100,000)"
-        )
+            f"Demo payment request created: {control} (TZS 100,000)")
 
     def download_pdf(self):
         s = self.current_student
-
         if s is None:
             return
-
         try:
             if self.current_view == "examination":
                 rows = self.db.get_exam(s["id"])
-
                 if not rows:
-                    raise ValueError(
-                        "No examination number is available."
-                    )
-
+                    raise ValueError("No examination number is available.")
                 path = create_exam_permit(s, rows)
-
             elif self.current_view == "payments":
                 rows = self.db.get_payments(s["id"])
-
                 if not rows:
-                    raise ValueError(
-                        "No payment record is available."
-                    )
-
+                    raise ValueError("No payment record is available.")
                 path = create_payment_receipt(s, rows[0])
 
             else:
-                raise ValueError(
-                    "PDF is available on Examination "
-                    "or Fees & Payments pages."
-                )
-
+                raise ValueError("PDF is available on Examination or Fees & Payments pages.")
             screen = self.get_page_manager().current_screen
             screen.status = f"PDF created: {path}"
 
@@ -643,13 +654,7 @@ class StudentManagementApp(App):
 
     
     # CHANGE PASSWORD
-    def change_password(
-        self,
-        current_password,
-        new_password,
-        confirm_password
-    ):
-
+    def change_password(self,current_password,new_password,confirm_password):
         # Get the currently logged-in student
         s = self.current_student
 
@@ -673,11 +678,7 @@ class StudentManagementApp(App):
             return False, "New password must be different."
 
         # Update the password through the database
-        success, message = self.db.change_password(
-            s["id"],
-            current_password,
-            new_password
-        )
+        success, message = self.db.change_password(s["id"],current_password,new_password)
         return success, message
 
     # LINK E-LEANING TO THE APP
@@ -716,7 +717,6 @@ class StudentManagementApp(App):
 
     def on_stop(self):
         self.db.close()
-
 
 if __name__ == "__main__":
     StudentManagementApp().run()

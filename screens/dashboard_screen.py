@@ -186,12 +186,12 @@ KV_DASHBOARD = r"""
                         on_release: app.eleaning()
                 
                     HomeCard:
-                        text: "[size=50][font=MaterialIcons]\ue9f4[/font][/size]\n[size=19]OAS[/size]"
-                        on_release: app.oas()
+                        text: "[size=50][font=MaterialIcons]\ue9f4[/font][/size]\n[size=19]Attandance[/size]"
+                        #on_release: app.oas()
                 
                     HomeCard:
-                        text: "[size=50][font=MaterialIcons]\ue871[/font][/size]\n[size=19]IAA[/size]"
-                        on_release: app.iaa_web()
+                        text: "[size=50][font=MaterialIcons]\ue871[/font][/size]\n[size=19]Exam\nTimetable[/size]"
+                        #on_release: app.iaa_web()
                                 
 
                     
@@ -621,8 +621,7 @@ class HomeContentScreen(Screen):
         if hasattr(self, "typing_event") and self.typing_event:
             self.typing_event.cancel()
         self.full_text = (
-            "Welcome to IAA! Access your profile, modules, coursework, timetable, "
-            "results, and payment information through this platform."
+            "Welcome to IAA! Manage your academic information in one place."
         )
         self.current_text = ""
         self.index = 0

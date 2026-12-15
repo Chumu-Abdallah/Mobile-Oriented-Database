@@ -4,7 +4,6 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 
 OUTPUT_DIR = Path("generated_documents")
-
 def _new_pdf(filename, title):
     OUTPUT_DIR.mkdir(exist_ok=True)
     path = OUTPUT_DIR / filename

@@ -222,7 +222,7 @@ KV_LOGIN = r"""
                 height: dp(38)
                # Demo Registretion number and Password    
             Label:
-                text: "Reg No: IA/BCS/2026/001  |  Password: student123"
+                text: "Reg No: BCS-001-2026  |  Password: student123"
                 font_size: "12sp"
                 color: get_color_from_hex("#595959")
                 size_hint_y: None
