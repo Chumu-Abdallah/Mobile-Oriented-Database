@@ -186,8 +186,8 @@ KV_DASHBOARD = r"""
                         on_release: app.eleaning()
                 
                     HomeCard:
-                        text: "[size=50][font=MaterialIcons]\ue9f4[/font][/size]\n[size=19]Attandance[/size]"
-                        #on_release: app.oas()
+                        text: "[size=50][font=MaterialIcons]\ue9f4[/font][/size]\n[size=19]ISMS[/size]"
+                        on_release: app.oas()
                 
                     HomeCard:
                         text: "[size=50][font=MaterialIcons]\ue871[/font][/size]\n[size=19]Exam\nTimetable[/size]"

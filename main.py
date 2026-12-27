@@ -13,11 +13,13 @@ from kivy.uix.label import Label
 from kivy.uix.widget import Widget
 from kivy.graphics import Color, Rectangle, RoundedRectangle, Line, Ellipse
 from kivy.uix.button import Button
-from kivy.uix.floatlayout import FloatLayout
+from kivy.uix.floatlayout    import FloatLayout
 from kivy.uix.modalview import ModalView
 from kivy.animation import Animation
 from kivy.uix.popup import Popup 
 from kivy.properties import NumericProperty, BooleanProperty
+from services.gps_service import GPSService
+from kivy.clock import Clock
 import webbrowser
 
 
@@ -65,7 +67,6 @@ class DrawIcon(Widget):
 
 
 class StudentManagementApp(App):
-
     def build(self):
         self.title = "ISMS"
         self.icon = "logo.png"
@@ -157,7 +158,6 @@ class StudentManagementApp(App):
 
         elif section == "id":
             screen.heading = "Student ID"
-
             screen.content = (
                 f"[b]Full name:[/b] {s['full_name']}\n\n"
                 f"[b]Registration number:[/b] {s['reg_no']}\n\n"
@@ -280,7 +280,6 @@ class StudentManagementApp(App):
                     grade_lbl = Label(text=str(r['grade']), bold=True, font_size="16sp", color=(0.11, 0.16, 0.35, 1), size_hint_x=0.30, halign="center", valign="middle")
                     grade_lbl.bind(size=lambda inst, *a: setattr(inst, 'text_size', inst.size))
                     row.add_widget(grade_lbl)
-
                     screen.ids.table_box.add_widget(row)
 
                     line = Widget(size_hint_y=None, height=dp(1))
@@ -306,7 +305,6 @@ class StudentManagementApp(App):
                 f"Grade: {r['grade']}"
                 for r in rows
             ]) or "No results published."
-
             screen.show_subpages = True
 
         elif section == "payments":
@@ -691,9 +689,9 @@ class StudentManagementApp(App):
     # LINK TO ISMS    
     def oas(self):
         try:
-            webbrowser.open("https://iaa.ac.tz/oas/S")
+            webbrowser.open("https://students.iaa.ac.tz")
         except Exception as e:
-            return f"failed to open OAS: {e}" 
+            return f"failed to open ISMS: {e}" 
 
     # LINK TO UNIVERSIT WEB
     def iaa_web(self):
