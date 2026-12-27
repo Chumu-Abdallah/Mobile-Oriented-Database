@@ -49,7 +49,7 @@ requirements = python3,kivy,kivymd,pillow,requests,charset_normalizer,reportlab,
 # requirements.source.kivy = ../../kivy
 
 # (str) Presplash of the application
-presplash.filename = %(source.dir)s/data/logo.png
+#presplash.filename = %(source.dir)s/data/logo.png
 
 # (str) Icon of the application
 icon.filename = %(source.dir)s/data/icon.png
